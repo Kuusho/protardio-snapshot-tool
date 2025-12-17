@@ -1,0 +1,17 @@
+node_modules/
+*.tar.gz
+*:Zone.Identifier
+.DS_Store
+
+# Config with API keys
+config.ts
+
+# Input data files (user-specific)
+data/
+
+# Output files (regenerate locally) - except whitelist-checker
+output/
+!whitelist-checker/
+
+# Keep example files
+!config.example.ts
