@@ -10,7 +10,9 @@
     "higher-snapshot": "tsx scripts/higher-snapshot.ts",
     "merge-lists": "tsx scripts/merge-whitelists.ts",
     "check-custody": "tsx scripts/check-custody-addresses.ts",
-    "validate-addresses": "tsx scripts/validate-addresses.ts"
+    "validate-addresses": "tsx scripts/validate-addresses.ts",
+    "protardio-enemies": "tsx scripts/protardio-enemy-list.ts",
+    "protardio-low-sales": "tsx scripts/protardio-low-sales.ts"
   },
   "dependencies": {
     "viem": "^2.21.0"

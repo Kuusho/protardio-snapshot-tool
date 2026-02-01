@@ -68,7 +68,10 @@ async function main() {
   for (const file of files) {
     const source = file.replace(/_\d+\.csv$/, '');
     const entries = loadCsv(path.join(outputDir, file), source);
-    allEntries.push(...entries);
+    // Use concat instead of spread to avoid stack overflow on large arrays
+    for (const entry of entries) {
+      allEntries.push(entry);
+    }
     console.log(`📄 ${file}: ${entries.length} entries`);
   }
 

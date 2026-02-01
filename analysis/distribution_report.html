@@ -1,0 +1,92 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Protardio Holder Distribution</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body { font-family: sans-serif; padding: 20px; background: #f4f4f9; }
+        .container { max-width: 800px; margin: 0 auto; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: #333; }
+        .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin: 20px 0; }
+        .stat-box { background: #f8f9fa; padding: 15px; border-radius: 6px; text-align: center; }
+        .stat-value { font-size: 24px; font-weight: bold; color: #2c3e50; }
+        .stat-label { color: #7f8c8d; font-size: 14px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { padding: 10px; text-align: left; border-bottom: 1px solid #eee; }
+        th { background-color: #f8f9fa; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Protardio Holder Analysis</h1>
+        
+        <div class="stats-grid">
+            <div class="stat-box">
+                <div class="stat-value">172</div>
+                <div class="stat-label">Total Holders >= 5</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value">2,915.0</div>
+                <div class="stat-label">Total Tokens Held</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value">0.5621</div>
+                <div class="stat-label">Gini Coefficient</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-value">16.95</div>
+                <div class="stat-label">Mean Balance</div>
+            </div>
+        </div>
+
+        <canvas id="distributionChart"></canvas>
+
+        <h2>Top 10 Holders</h2>
+        <table>
+            <thead><tr><th>Rank</th><th>Address</th><th>Balance</th></tr></thead>
+            <tbody>
+                <tr><td>1</td><td>0xcc688b935cf7b434f823c9b53c97c917d81763c1</td><td>494.0</td></tr><tr><td>2</td><td>0x50c49fce67da5e4d3455020134d46b6070b5f8f7</td><td>112.0</td></tr><tr><td>3</td><td>0x23631b12402fe1b2404fccfab01557269b0df108</td><td>102.0</td></tr><tr><td>4</td><td>0x74f51484484252d44d74cbc6d3e0380b6939bfcf</td><td>92.0</td></tr><tr><td>5</td><td>0xc81823460eb6e6949ae9aadbe931d830eec0ea97</td><td>82.0</td></tr><tr><td>6</td><td>0xfd64f632c7b7954836a19c5c06e65b39a1876b68</td><td>75.0</td></tr><tr><td>7</td><td>0x265f5a9b3181ef516d755cb890a24a98e7d641ce</td><td>70.0</td></tr><tr><td>8</td><td>0x583c2f4e7cdbc6f234aa4b535e003c87cb294eca</td><td>64.0</td></tr><tr><td>9</td><td>0x44a9f89a67f5fc14761d1bf43a387124dc1beba7</td><td>51.0</td></tr><tr><td>10</td><td>0xa674e28eb3ec73451021b2d51587808da85d45e4</td><td>49.0</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        const ctx = document.getElementById('distributionChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ["5-10", "10-15", "15-25", ">25"],
+                datasets: [{
+                    label: 'Number of Holders',
+                    data: [98, 31, 19, 24],
+                    backgroundColor: [
+                        'rgba(54, 162, 235, 0.6)',
+                        'rgba(153, 102, 255, 0.6)',
+                        'rgba(255, 159, 64, 0.6)',
+                        'rgba(75, 192, 192, 0.6)'
+                    ],
+                    borderColor: [
+                        'rgba(54, 162, 235, 1)',
+                        'rgba(153, 102, 255, 1)',
+                        'rgba(255, 159, 64, 1)',
+                        'rgba(75, 192, 192, 1)'
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { display: false },
+                    title: { display: true, text: 'Holder Distribution by Range' }
+                },
+                scales: {
+                    y: { beginAtZero: true }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
+    

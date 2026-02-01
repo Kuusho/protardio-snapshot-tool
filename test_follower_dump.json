@@ -1,0 +1,278 @@
+{
+  "users": [
+    {
+      "object": "follow",
+      "app": {
+        "fid": "9152"
+      },
+      "user": {
+        "object": "user",
+        "fid": 416580,
+        "username": "msmeghna",
+        "display_name": "Meghna",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/f4b0fb68-b7c5-409c-1f99-9800a62ce400/original",
+        "custody_address": "0x230263955078f65c39e68b33dbb82e7891150e6b",
+        "pro": {
+          "status": "subscribed",
+          "subscribed_at": "2025-08-25T06:19:05.000Z",
+          "expires_at": "2026-02-21T15:36:29.000Z"
+        },
+        "profile": {
+          "bio": {
+            "text": "Architect | Traditional mixed media artist 🌈 | Digital artist | Photography enthusiast | NFTNYC'23/24 🎨 https://www.instagram.com/ms.meghna"
+          },
+          "banner": {
+            "url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/85e45f79-0c55-4ffb-d9ad-fc0e32853200/original"
+          }
+        },
+        "follower_count": 5452,
+        "following_count": 1000,
+        "verifications": [
+          "0x65c4abeacf97978349612022c56498502f997f69",
+          "0x15c6a4bf9023ad20c51cbea9992a5bccf83f3e7b",
+          "0xb0591d2d5911dafe518b73a0ed8007b377fe32a8"
+        ],
+        "verified_addresses": {
+          "eth_addresses": [
+            "0x65c4abeacf97978349612022c56498502f997f69",
+            "0x15c6a4bf9023ad20c51cbea9992a5bccf83f3e7b",
+            "0xb0591d2d5911dafe518b73a0ed8007b377fe32a8"
+          ],
+          "sol_addresses": [
+            "J2LJg8tM6UL6xL4FF2XrGkVTT6iPiGVqDRkFX1i48i9W"
+          ],
+          "primary": {
+            "eth_address": "0x15c6a4bf9023ad20c51cbea9992a5bccf83f3e7b",
+            "sol_address": "J2LJg8tM6UL6xL4FF2XrGkVTT6iPiGVqDRkFX1i48i9W"
+          }
+        },
+        "auth_addresses": [
+          {
+            "address": "0x15c6a4bf9023ad20c51cbea9992a5bccf83f3e7b",
+            "app": {
+              "object": "user_dehydrated",
+              "fid": 9152
+            }
+          },
+          {
+            "address": "0xb0591d2d5911dafe518b73a0ed8007b377fe32a8",
+            "app": {
+              "object": "user_dehydrated",
+              "fid": 309857
+            }
+          }
+        ],
+        "verified_accounts": [
+          {
+            "platform": "x",
+            "username": "msmeghna_"
+          }
+        ],
+        "experimental": {
+          "neynar_user_score": 0.98,
+          "deprecation_notice": "The `neynar_user_score` field under `experimental` will be deprecated after June 1, 2025, as it will be formally promoted to a stable field named `score` within the user object."
+        },
+        "score": 0.98
+      }
+    },
+    {
+      "object": "follow",
+      "app": {
+        "fid": "9152"
+      },
+      "user": {
+        "object": "user",
+        "fid": 2457751,
+        "username": "fabianlagerto",
+        "display_name": "fabianlagerto",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/ba0b0c69-3719-4b93-e922-3a8620ff7600/original",
+        "custody_address": "0x29c28e5d955cd851aa9a0be105341ae8d1d70c46",
+        "profile": {
+          "bio": {
+            "text": ""
+          }
+        },
+        "follower_count": 1,
+        "following_count": 38,
+        "verifications": [
+          "0xd31b012a9285c2b3c6a0f19fe1a175a5adb6a37f"
+        ],
+        "verified_addresses": {
+          "eth_addresses": [
+            "0xd31b012a9285c2b3c6a0f19fe1a175a5adb6a37f"
+          ],
+          "sol_addresses": [
+            "n5aQCFh9eV7JtLzMTVz5ebEEkHuipZzhoqNiXuojUNk"
+          ],
+          "primary": {
+            "eth_address": "0xd31b012a9285c2b3c6a0f19fe1a175a5adb6a37f",
+            "sol_address": "n5aQCFh9eV7JtLzMTVz5ebEEkHuipZzhoqNiXuojUNk"
+          }
+        },
+        "auth_addresses": [],
+        "verified_accounts": [],
+        "experimental": {
+          "neynar_user_score": 0.5,
+          "deprecation_notice": "The `neynar_user_score` field under `experimental` will be deprecated after June 1, 2025, as it will be formally promoted to a stable field named `score` within the user object."
+        },
+        "score": 0.5
+      }
+    },
+    {
+      "object": "follow",
+      "app": {
+        "fid": "9152"
+      },
+      "user": {
+        "object": "user",
+        "fid": 1089775,
+        "username": "0xidris",
+        "display_name": "0xIdris",
+        "pfp_url": "https://res.cloudinary.com/base-app/image/upload/f_auto/v1763481224/c89f3bb3-ee02-495c-a079-f42bd02504d9.jpg",
+        "custody_address": "0x6d0a23b689c55e6900402dd71da8060165d13d59",
+        "profile": {
+          "bio": {
+            "text": "🪖'arc"
+          }
+        },
+        "follower_count": 65,
+        "following_count": 33,
+        "verifications": [
+          "0xd3bcd60a66ab0dbce28ade134699d247223c2bd3",
+          "0x9273ded0428925b1e0050030eb67dcc899aec043"
+        ],
+        "verified_addresses": {
+          "eth_addresses": [
+            "0xd3bcd60a66ab0dbce28ade134699d247223c2bd3",
+            "0x9273ded0428925b1e0050030eb67dcc899aec043"
+          ],
+          "sol_addresses": [
+            "Efgp3pTwj5WBK4oRsx8Gzq1R74yGyB1uYp4koyHAPiie"
+          ],
+          "primary": {
+            "eth_address": "0xd3bcd60a66ab0dbce28ade134699d247223c2bd3",
+            "sol_address": "Efgp3pTwj5WBK4oRsx8Gzq1R74yGyB1uYp4koyHAPiie"
+          }
+        },
+        "auth_addresses": [
+          {
+            "address": "0x9273ded0428925b1e0050030eb67dcc899aec043",
+            "app": {
+              "object": "user_dehydrated",
+              "fid": 309857
+            }
+          },
+          {
+            "address": "0xd3bcd60a66ab0dbce28ade134699d247223c2bd3",
+            "app": {
+              "object": "user_dehydrated",
+              "fid": 9152
+            }
+          }
+        ],
+        "verified_accounts": [
+          {
+            "platform": "x",
+            "username": "0xidris"
+          }
+        ],
+        "experimental": {
+          "neynar_user_score": 0.4,
+          "deprecation_notice": "The `neynar_user_score` field under `experimental` will be deprecated after June 1, 2025, as it will be formally promoted to a stable field named `score` within the user object."
+        },
+        "score": 0.4
+      }
+    },
+    {
+      "object": "follow",
+      "app": {
+        "fid": "309857"
+      },
+      "user": {
+        "object": "user",
+        "fid": 2457065,
+        "username": "duke-dexter.base.eth",
+        "display_name": "Duke Dexter IV",
+        "pfp_url": "https://res.cloudinary.com/base-app/image/upload/f_auto/v1769299859/2710d7d3-de24-4b15-ab18-674a295d2b0c.jpg",
+        "custody_address": "0x59f8057ca28ce7f2d825788e313c353663fda943",
+        "profile": {
+          "bio": {
+            "text": ""
+          }
+        },
+        "follower_count": 0,
+        "following_count": 51,
+        "verifications": [],
+        "verified_addresses": {
+          "eth_addresses": [],
+          "sol_addresses": [],
+          "primary": {
+            "eth_address": null,
+            "sol_address": null
+          }
+        },
+        "auth_addresses": [],
+        "verified_accounts": [],
+        "experimental": {
+          "neynar_user_score": 0.26,
+          "deprecation_notice": "The `neynar_user_score` field under `experimental` will be deprecated after June 1, 2025, as it will be formally promoted to a stable field named `score` within the user object."
+        },
+        "score": 0.26
+      }
+    },
+    {
+      "object": "follow",
+      "app": {
+        "fid": "9152"
+      },
+      "user": {
+        "object": "user",
+        "fid": 1554856,
+        "username": "takuyakimiri",
+        "display_name": "takuyakimiri",
+        "pfp_url": "https://imagedelivery.net/BXluQx4ige9GuW0Ia56BHw/780ec646-00f5-4679-0eeb-7b9734e48d00/rectcontain2",
+        "custody_address": "0x833a3d044a1c5e86cdedb5c7883f91c0d956f5f4",
+        "profile": {
+          "bio": {
+            "text": "あなたの隣の男の子"
+          }
+        },
+        "follower_count": 18,
+        "following_count": 62,
+        "verifications": [
+          "0x06d92f6466af27d08d05ff72944edeeeec044242"
+        ],
+        "verified_addresses": {
+          "eth_addresses": [
+            "0x06d92f6466af27d08d05ff72944edeeeec044242"
+          ],
+          "sol_addresses": [
+            "HZ5cAdtJE8oyBpKjbFgzVkKxGwborTcP8rmPmFSAGDtk"
+          ],
+          "primary": {
+            "eth_address": "0x06d92f6466af27d08d05ff72944edeeeec044242",
+            "sol_address": "HZ5cAdtJE8oyBpKjbFgzVkKxGwborTcP8rmPmFSAGDtk"
+          }
+        },
+        "auth_addresses": [
+          {
+            "address": "0x06d92f6466af27d08d05ff72944edeeeec044242",
+            "app": {
+              "object": "user_dehydrated",
+              "fid": 9152
+            }
+          }
+        ],
+        "verified_accounts": [],
+        "experimental": {
+          "neynar_user_score": 0.47,
+          "deprecation_notice": "The `neynar_user_score` field under `experimental` will be deprecated after June 1, 2025, as it will be formally promoted to a stable field named `score` within the user object."
+        },
+        "score": 0.47
+      }
+    }
+  ],
+  "next": {
+    "cursor": "eyJ0aW1lc3RhbXAiOiIyMDI2LTAxLTI0IDIxOjU0OjQwLjAwMDAwMDAiLCJmaWQiOjE1NTQ4NTZ9"
+  }
+}
