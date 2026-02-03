@@ -12,7 +12,8 @@
     "check-custody": "tsx scripts/check-custody-addresses.ts",
     "validate-addresses": "tsx scripts/validate-addresses.ts",
     "protardio-enemies": "tsx scripts/protardio-enemy-list.ts",
-    "protardio-low-sales": "tsx scripts/protardio-low-sales.ts"
+    "protardio-low-sales": "tsx scripts/protardio-low-sales.ts",
+    "smart-money": "tsx scripts/smart-money-profiler.ts"
   },
   "dependencies": {
     "viem": "^2.21.0"

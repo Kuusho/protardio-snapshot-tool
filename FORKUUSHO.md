@@ -64,6 +64,24 @@ Think of these as the "CRUD operations" of identity resolution:
 | `username-lookup.ts` | Usernames → Everything | "I only know their handle. Tell me everything." |
 | `higher-snapshot.ts` | Token holders + duration | "Who's held $HIGHER for 444+ days?" |
 
+### The Alpha Hunter
+
+| Script | What It Does | Real-World Analogy |
+|--------|--------------|-------------------|
+| `smart-money-profiler.ts` | Find early buyers + detect anti-signal | "Who catches winners? Who always picks losers?" |
+
+This script is different from the others—it's not just about *who holds what*, but about *who has a track record of being early to winners AND losers*. It:
+
+1. Fetches recent Clanker tokens (by deploy date, not market cap—so we get winners AND losers)
+2. For each token, finds who bought in the first 6 hours
+3. Calculates TWO metrics for each address:
+   - **Hit rate:** what % of their early buys reached $500K+ mcap?
+   - **Miss rate:** what % of their early buys are now worthless?
+4. Ranks smart money into tiers: Alpha (50%+), Sharp (33%+), Edge (20%+)
+5. Flags **anti-signal** addresses with 70%+ miss rate—either bad at picking OR suspiciously always early to rugs
+
+The key insight: being early once is luck. Being early *repeatedly* to tokens that actually succeed is signal. Being early *repeatedly* to tokens that fail might be anti-signal (avoid their picks) OR insider knowledge of rugs.
+
 ### The Support Cast
 
 | Script | Purpose |
@@ -167,6 +185,7 @@ snapshot/
 │   ├── *_full.csv               # Everything
 │   ├── *_simple.csv             # Just address + mints
 │   ├── *_fc_only.csv            # Only Farcaster users
+│   ├── *_leaderboard.csv        # Ranked lists (smart money)
 │   └── *.json                   # Structured data
 │
 └── scripts/
@@ -174,6 +193,7 @@ snapshot/
     ├── fid-to-addresses.ts      # FID → Addresses
     ├── username-lookup.ts       # Username → Everything
     ├── higher-snapshot.ts       # Token snapshot with tiers
+    ├── smart-money-profiler.ts  # Clanker early buyer analysis
     ├── merge-whitelists.ts      # Combine multiple sources
     ├── scrape-protardio-analytics.ts  # Profile deep-dive
     └── protardio-enemy-list.ts  # Flipper detection
@@ -204,6 +224,35 @@ snapshot/
     │ output/*.csv       │ ◄── Ready for whitelist/airdrop
     └────────────────────┘
 ```
+
+### The Smart Money Tier System: Alpha, Sharp, Edge
+
+The smart money profiler uses a different tier system based on **hit rate**—what percentage of a wallet's early buys actually succeed?
+
+```typescript
+// config.ts
+SMART_MONEY: {
+  SUCCESS_MARKET_CAP: 500_000,  // $500k = "successful" token
+  MIN_EARLY_BUYS: 3,           // Need at least 3 early buys
+  MIN_HIT_RATE: 0.20,          // 20% minimum success rate
+
+  TIERS: {
+    ALPHA: { minRate: 0.50, mints: 3 },  // 50%+ hit rate = elite
+    SHARP: { minRate: 0.33, mints: 2 },  // 33%+ hit rate = consistent
+    EDGE:  { minRate: 0.20, mints: 1 },  // 20%+ hit rate = has edge
+  },
+}
+```
+
+**Why hit rate over simple counts?**
+
+Anyone can be early to 100 tokens—just ape everything. The question is: *what percentage of those early bets actually paid off?*
+
+- **Alpha (50%+):** More than half their early buys reached $500K+ mcap. These wallets have real alpha.
+- **Sharp (33%+):** One in three hits. Still significantly above random chance.
+- **Edge (20%+):** One in five. Not amazing, but better than the noise.
+
+The leaderboard is sorted by hit rate, not total buys. A wallet with 3 early buys and 100% hit rate ranks higher than one with 50 buys and 25% hit rate.
 
 ### The Tier System: Diamond, Gold, Base
 
@@ -361,6 +410,31 @@ npx tsx scripts/script.ts
 ```
 
 **Why this matters:** In a toolkit like this, you're constantly tweaking scripts. The feedback loop should be instant. `tsx` gives you that.
+
+### Clanker: The Token Launch Data
+
+Clanker is a token factory on Base where anyone can launch tokens with a few clicks. The Smart Money Profiler uses Clanker's API to:
+
+1. Fetch the top tokens by market cap
+2. Get deployment timestamps for time-window filtering
+3. Identify which tokens are "successful" ($500K+ mcap)
+
+```typescript
+// Fetching tokens from Clanker
+const params = new URLSearchParams({
+  sortBy: 'marketCap',
+  sort: 'desc',
+  limit: '20',
+  chainId: '8453',  // Base
+});
+
+const response = await fetch(
+  `https://www.clanker.world/api/tokens?${params}`,
+  { headers: { 'x-api-key': CONFIG.CLANKER_API_KEY } }
+);
+```
+
+**Key insight:** Clanker tokens have extremely fast price discovery. Most of the action happens in the first 6 hours—which is why that's our "early buyer" window.
 
 ### Neynar: The Farcaster Data Layer
 
@@ -632,6 +706,7 @@ npm run addresses-to-fid    # Address → FID
 npm run fid-to-addresses    # FID → Addresses
 npm run username-lookup     # Username → Everything
 npm run higher-snapshot     # Token snapshot (slow for large tokens!)
+npm run smart-money         # Clanker early buyer analysis (NEW!)
 npm run merge-lists         # Combine whitelists
 npm run protardio-enemies   # Detect flippers
 

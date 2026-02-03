@@ -23,6 +23,11 @@
 | 2026-02-01 | Use Alchemy RPC for all blockchain queries | Single provider, Asset Transfers API efficient for history | Basescan (rate limits), direct node (cost) |
 | 2026-02-01 | Batch size 350 for Neynar address lookup   | Neynar API maximum per request                             | Smaller batches (slower)                   |
 | 2026-02-01 | Batch size 100 for Neynar FID lookup       | Neynar API maximum per request                             | -                                          |
+| 2026-02-03 | Hit rate as primary smart money metric     | Measures consistency of alpha, not just presence           | Simple early-buyer count (too noisy)       |
+| 2026-02-03 | 6-hour early window for Clanker tokens     | Memecoin velocity - most price action in first hours       | 24h (too long), 1h (too narrow)            |
+| 2026-02-03 | Time-windowed Alchemy fetching             | Stop fetching once past window, much more efficient        | Fetch all then filter (wasteful)           |
+| 2026-02-03 | Calculate mcap from price*supply           | Clanker API returns components, not computed value         | API returning computed field (unavailable) |
+| 2026-02-03 | Use cursor-only pagination for Clanker     | API doesn't have hasMore flag, cursor presence = more data | hasMore boolean (not supported)            |
 
 ---
 
@@ -37,6 +42,10 @@
 | 2026-02-01 | Created | `snapshot-product-spec.md`                                                    | Original web app product spec (archived) |
 | 2026-02-01 | Created | `implementation_log.md`                                                       | This file                                |
 | 2026-02-01 | Fixed   | `scripts/merge-whitelists.ts`                                                 | Fixed stack overflow on large arrays (line 71) |
+| 2026-02-03 | Modified| `config.ts`                                                                   | Added CLANKER_API_KEY, CLANKER_API_BASE, SMART_MONEY config block |
+| 2026-02-03 | Created | `scripts/smart-money-profiler.ts`                                             | New smart money profiler script (~700 lines) |
+| 2026-02-03 | Modified| `package.json`                                                                | Added "smart-money" npm script           |
+| 2026-02-03 | Modified| `scripts/smart-money-profiler.ts`                                             | Added miss rate tracking, anti-signal detection, token export |
 
 ---
 
@@ -56,6 +65,23 @@
 - **Completed:** 7 usage sessions documented
 - **Bugs Found:** 2 (merge-whitelists stack overflow, higher-snapshot performance)
 - **Bugs Fixed:** 1 (merge-whitelists - 2026-02-01)
+
+### Phase 3: Smart Money Profiler (2026-02-03)
+
+- Goal: Identify "smart money" addresses by finding repeat early buyers of successful Clanker tokens
+- **Key Innovation:** Hit rate scoring - measures % of early buys that reached $500K+ mcap
+- **New APIs:** Clanker token API (with API key authentication)
+- **Tier System:** Alpha (50%+ hit rate), Sharp (33%+), Edge (20%+)
+- **Files Created:** `scripts/smart-money-profiler.ts`, updated `config.ts`, `package.json`
+
+### Phase 3.1: Anti-Signal & Miss Rate Tracking (2026-02-03)
+
+- **Key Update:** Changed from `market-cap` sorting to `deployed-at` to capture BOTH winners AND losers
+- **Miss Rate Metric:** Now tracks `missRate = failedBuys / totalEarlyBuys` alongside hit rate
+- **Anti-Signal Detection:** Wallets with 70%+ miss rate flagged as potential bad pickers OR rug insiders
+- **Token Data Export:** Full token list with market caps exported for analysis
+- **Infrastructure Filtering:** Locker, factory, and system addresses filtered out
+- **New Output Files:** `anti_signal_*.csv`, `tokens_analyzed_*.csv`
 
 ---
 
@@ -434,12 +460,106 @@ const PRICE_THRESHOLD_ETH = 0.005; // Different threshold
 
 ---
 
+### Usage Session 8: Smart Money Profiler - 2026-02-03
+
+**Prompt/Goal:** "Identify smart money addresses by finding repeat early buyers of successful Clanker tokens with hit rate scoring"
+
+**Script Used:** `smart-money-profiler.ts`
+**Command:** `npm run smart-money`
+
+**Input:**
+- Clanker API: Top 100 tokens by market cap (configurable)
+- Alchemy RPC: First-6-hour transfers for each token
+- Neynar API: Farcaster profile enrichment
+
+**Configuration (config.ts):**
+```typescript
+SMART_MONEY: {
+  MIN_MARKET_CAP: 100_000,      // $100k min to analyze
+  SUCCESS_MARKET_CAP: 500_000,  // $500k = "successful" for hit rate
+  TOP_TOKENS_COUNT: 100,        // Tokens to analyze
+  EARLY_WINDOW_HOURS: 6,        // "Early" = first 6 hours
+  MIN_EARLY_BUYS: 3,            // Min buys to qualify
+  MIN_HIT_RATE: 0.20,           // 20%+ success rate required
+  TIERS: {
+    ALPHA: { minRate: 0.50, mints: 3 },  // 50%+ hit rate
+    SHARP: { minRate: 0.33, mints: 2 },  // 33%+ hit rate
+    EDGE: { minRate: 0.20, mints: 1 },   // 20%+ hit rate
+  },
+}
+```
+
+**Output Files:**
+- `smart_money_leaderboard_<ts>.csv` - Ranked by hit rate (primary output)
+- `smart_money_full_<ts>.csv` - Complete data with all columns
+- `smart_money_fc_only_<ts>.csv` - Only Farcaster users
+- `smart_money_simple_<ts>.csv` - address,mints (merge-compatible)
+- `anti_signal_<ts>.csv` - High loss rate wallets (70%+ miss rate)
+- `tokens_analyzed_<ts>.csv` - All tokens with market caps
+- `smart_money_<ts>.json` - Full data + summary + tokens
+
+**Key Algorithm - Hit Rate & Miss Rate Calculation:**
+```
+For each address:
+1. Find all tokens they bought in first 6 hours
+2. Check current mcap of each token
+3. hitRate = (tokens >= $500K mcap) / (total early buys)
+4. missRate = (tokens < $500K mcap) / (total early buys)
+5. Smart Money: earlyBuys >= 3 AND hitRate >= 20%
+6. Anti-Signal: earlyBuys >= 3 AND missRate >= 70%
+```
+
+**Data Flow:**
+```
+Clanker API (recent tokens by deploy date) → Alchemy (early transfers) →
+Aggregate by address → Calculate hit/miss rates → Filter qualified →
+Neynar (FC profiles) → Export (smart money + anti-signal + tokens)
+```
+
+**Key Insights:**
+1. **Time-windowed fetching** - Stop fetching transfers once past 6hr window (efficient)
+2. **Block estimation** - Estimate deploy block from timestamp (Base ~2s blocks)
+3. **First-buy deduplication** - Only count first buy per address per token
+4. **Best pick tracking** - Track highest mcap token bought early per address
+
+**Performance Considerations:**
+- 100 tokens × variable transfers = potentially long runtime
+- Consider reducing TOP_TOKENS_COUNT for testing (e.g., 10)
+- Each token requires paginated Alchemy calls within time window
+
+**Verification Plan:**
+1. Run with `TOP_TOKENS_COUNT=10` to verify API calls work
+2. Spot check top leaderboard addresses on Basescan
+3. Feed `smart_money_simple.csv` to `merge-whitelists.ts`
+
+**Test Run Results (2026-02-03):**
+- Successfully fetched 100 tokens (79 at $500K+ mcap)
+- Early buyer fetching works - observed 2,844 early buys in first 23 tokens
+- Some tokens are extremely popular (one token had 2,661 early buyers alone)
+- Runtime is variable based on token popularity
+
+**Issues Found During Testing:**
+
+1. **Clanker API sortBy parameter** - Uses `market-cap` (hyphen) not `marketCap` (camelCase)
+   - Fixed: Updated URLSearchParams
+
+2. **Market cap not returned directly** - API returns `priceUsd` and `supply` separately
+   - Fixed: Calculate mcap = priceUsd * (supply / 10^18)
+
+3. **Pagination uses cursor only** - No `hasMore` boolean, just presence of `cursor` field
+   - Fixed: Check `if (!data.cursor) break`
+
+---
+
 ## Issues & Resolutions
 
 | Date       | Issue                                                      | Resolution                                                     | Prevention                       |
 | ---------- | ---------------------------------------------------------- | -------------------------------------------------------------- | -------------------------------- |
 | 2026-02-01 | merge-whitelists.ts stack overflow on 36k+ entries         | **FIXED:** Replaced `push(...entries)` with for loop (line 71) | Avoid spread operator on large arrays |
 | 2026-02-01 | higher-snapshot.ts very slow for $HIGHER (750k+ transfers) | Documented: script works, takes 12-15 min for large tokens     | Add checkpoint/resume (future)   |
+| 2026-02-03 | Clanker API returns 400 on sortBy=marketCap                | **FIXED:** Changed to sortBy=market-cap (hyphen format)        | Test API endpoints with curl first |
+| 2026-02-03 | Clanker API doesn't return marketCap field directly        | **FIXED:** Calculate from priceUsd * (supply / 10^18)          | Read API response carefully      |
+| 2026-02-03 | Clanker pagination uses cursor only, no hasMore boolean    | **FIXED:** Check `if (!data.cursor) break`                     | Document API quirks              |
 
 ---
 
@@ -456,6 +576,10 @@ const PRICE_THRESHOLD_ETH = 0.005; // Different threshold
 | Low      | Run protardio-enemy-list.ts                              | Test enemy detection                | ✅ Complete (previous run documented)        |
 | High     | **FIX:** merge-whitelists.ts spread operator bug         | Replace push(...entries) with loop  | ✅ Fixed 2026-02-01                          |
 | Medium   | **FEATURE:** Add checkpoint/resume to higher-snapshot.ts | Large tokens take too long          | Pending                                      |
+| High     | Implement smart-money-profiler.ts                        | Hit rate scoring for early buyers   | ✅ Complete 2026-02-03                       |
+| Medium   | Test smart-money-profiler with reduced token count       | Verify Clanker + Alchemy integration| Pending                                      |
+| Low      | Add deployer success tracking to smart-money-profiler    | Future enhancement                  | Pending                                      |
+| Low      | Add cluster detection to smart-money-profiler            | Detect coordinated alpha groups     | Pending                                      |
 
 ---
 

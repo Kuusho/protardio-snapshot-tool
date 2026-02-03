@@ -1,7 +1,7 @@
 ---
 name: Snap-XP
-description: This skill should be used when the user asks to "lookup a wallet address", "find FID for address", "get addresses for FID", "snapshot token holders", "snapshot NFT holders", "build an allowlist", "build a whitelist", "check Farcaster account", "analyze followers", "get engagement metrics", "find early buyers", "track deployers", "merge whitelists", "detect flippers", "find paper hands", "analyze holder quality", "cross-reference blockchain with Farcaster", or needs to bridge on-chain data with social identity via Neynar API.
-version: 2.0.0
+description: This skill should be used when the user asks to "lookup a wallet address", "find FID for address", "get addresses for FID", "snapshot token holders", "snapshot NFT holders", "build an allowlist", "build a whitelist", "check Farcaster account", "analyze followers", "get engagement metrics", "find early buyers", "find smart money", "detect anti-signal", "track deployers", "merge whitelists", "detect flippers", "find paper hands", "analyze holder quality", "cross-reference blockchain with Farcaster", "analyze Clanker tokens", "find rug wallets", or needs to bridge on-chain data with social identity via Neynar API.
+version: 2.1.0
 ---
 
 # Snap-XP: Blockchain-to-Social Identity Toolkit
@@ -16,6 +16,8 @@ Snap-XP is a comprehensive toolkit for:
 - **Farcaster Analytics** — Engagement scoring, follower growth, community quality
 - **Allowlist Building** — Merge multiple sources with intelligent tier logic
 - **Flipper Detection** — Identify paper hands who list below threshold prices
+- **Smart Money Profiling** — Find wallets that consistently ape winners early
+- **Anti-Signal Detection** — Flag wallets with high loss rates (potential rug insiders)
 
 ## Architecture: Two Worlds, One Bridge
 
@@ -129,6 +131,37 @@ Identify minters who list NFTs below threshold:
 4. Lookup Farcaster FIDs for social context
 5. Append to enemy list for phase 2 blacklist
 
+### 6. Smart Money Profiling
+
+Find wallets that consistently buy winning tokens early:
+
+**Process:**
+1. Fetch recent Clanker tokens (by deploy date—captures winners AND losers)
+2. For each token, find who bought in first 6 hours
+3. Calculate **hit rate** (% of early buys that reached $500K+ mcap)
+4. Calculate **miss rate** (% of early buys that failed)
+5. Qualify smart money: 3+ early buys AND 20%+ hit rate
+6. Flag anti-signal: 3+ early buys AND 70%+ miss rate
+7. Cross-reference with Farcaster
+
+**Tier System (by Hit Rate):**
+| Tier | Hit Rate | Mints |
+|------|----------|-------|
+| Alpha | 50%+ | 3 |
+| Sharp | 33%+ | 2 |
+| Edge | 20%+ | 1 |
+
+**Anti-Signal Detection:**
+Wallets with 70%+ miss rate are flagged. These could be:
+- Bad pickers (avoid their trades)
+- Rug insiders (always "early" because they know it's a scam)
+
+**Output Files:**
+- `smart_money_leaderboard_*.csv` — Ranked by hit rate
+- `anti_signal_*.csv` — High loss rate wallets
+- `tokens_analyzed_*.csv` — All tokens with market caps
+- `smart_money_*.json` — Full data with token details
+
 ---
 
 ## Available Scripts
@@ -139,6 +172,7 @@ Identify minters who list NFTs below threshold:
 | `fid-to-addresses.ts` | `npm run fid-to-addresses` | FID → Addresses lookup |
 | `username-lookup.ts` | `npm run username-lookup` | Username → FID + Addresses |
 | `higher-snapshot.ts` | `npm run higher-snapshot` | Token snapshot with tiers |
+| `smart-money-profiler.ts` | `npm run smart-money` | Find smart money + anti-signal |
 | `merge-whitelists.ts` | `npm run merge-lists` | Merge multiple allowlists |
 | `scrape-protardio-analytics.ts` | `npx tsx scripts/scrape-protardio-analytics.ts` | Profile analytics |
 | `protardio-enemy-list.ts` | `npm run protardio-enemies` | Detect low-price sellers |
@@ -156,6 +190,7 @@ Input Sources:
 APIs:
 ├── Neynar API             → Farcaster identity data
 ├── Alchemy RPC            → Token/NFT transfer history
+├── Clanker API            → Token deployment data (for smart money)
 ├── OpenSea API            → NFT listing data (for flipper detection)
 └── viem                   → On-chain event parsing
 
@@ -252,6 +287,30 @@ npm run fid-to-addresses
 # Modify USERNAME in script first
 npx tsx scripts/scrape-protardio-analytics.ts
 # Check output/analytics/summary.md
+```
+
+### Workflow 5: Find Smart Money (Clanker Early Buyers)
+
+```bash
+# Run the smart money profiler
+npm run smart-money
+
+# Check results:
+# - output/smart_money_leaderboard_*.csv  → Top wallets by hit rate
+# - output/anti_signal_*.csv              → High loss rate wallets to avoid
+# - output/tokens_analyzed_*.csv          → Token market caps
+# - output/smart_money_*.json             → Full data for analysis
+```
+
+**Configuration (in config.ts):**
+```typescript
+SMART_MONEY: {
+  TOP_TOKENS_COUNT: 50,       // How many tokens to analyze
+  SUCCESS_MARKET_CAP: 500_000, // $500K = "winner"
+  EARLY_WINDOW_HOURS: 6,       // "Early" = first 6 hours
+  MIN_EARLY_BUYS: 3,           // Minimum buys to qualify
+  MIN_HIT_RATE: 0.20,          // 20% min for smart money
+}
 ```
 
 ---
@@ -374,6 +433,7 @@ npm run addresses-to-fid    # Address → FID
 npm run fid-to-addresses    # FID → Addresses
 npm run username-lookup     # Username → Everything
 npm run higher-snapshot     # Token snapshot (slow for large tokens!)
+npm run smart-money         # Find smart money + anti-signal wallets
 npm run merge-lists         # Combine whitelists
 npm run protardio-enemies   # Detect flippers
 
